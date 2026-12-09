@@ -53,6 +53,8 @@ $('#login').onclick = async () => {
   if (!r.ok) return toast((r.data && r.data.detail) || '로그인 실패');
   state.token = r.data.accessToken; state.email = email;
   $('#who').textContent = email + ' 님';
+  $('#login-done').textContent = email + ' 로 로그인됨';
+  $('#card-login').classList.add('done');
   $('#enter-queue').disabled = false;
   toast('로그인했습니다', true);
   pollNotifications();

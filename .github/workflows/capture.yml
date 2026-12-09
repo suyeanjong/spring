@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["capture/**", ".github/workflows/capture.yml"]
+    paths: ["capture/**", "web/**", ".github/workflows/capture.yml"]
 
 permissions:
   contents: write
@@ -33,6 +33,9 @@ jobs:
 
       - name: Capture app (API, Swagger)
         run: python capture/webapp.py capture/assets/capture/scenario.py || echo "::warning::some app captures failed"
+
+      - name: Capture web UI (web/, nginx :5173)
+        run: python capture/webapp.py capture/assets/capture/scenario_web.py || echo "::warning::some web captures failed"
 
       - name: Restart app for load test (queue/rate limit off)
         run: |

@@ -48,7 +48,7 @@ flowchart LR
 ## 실행
 
 ```bash
-# 전체 (MySQL, Redis, Kafka, 앱, Prometheus, Grafana, Kafka UI)
+# 전체 (MySQL, Redis, Kafka, 앱, 예매 웹 화면, Prometheus, Grafana, Kafka UI)
 docker compose up -d --build
 
 # 인프라만 띄우고 앱은 IDE 에서
@@ -58,6 +58,7 @@ docker compose up -d mysql redis kafka
 
 | 주소 | 내용 |
 |---|---|
+| http://localhost:5173 | 예매 웹 화면 (`web/`, 로그인 → 대기열 → 좌석 → 쿠폰·결제 → 알림, 아래에 API 로그) |
 | http://localhost:8080/swagger-ui.html | API 문서 |
 | http://localhost:3000 | Grafana (admin / admin) → Ticketing 폴더 |
 | http://localhost:9090 | Prometheus |

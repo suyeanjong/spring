@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS Live Tour 2027 — 예매</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">●</span> Ticketing</div>
+  <div class="concert">
+    <b id="c-title">공연 불러오는 중…</b>
+    <span id="c-meta"></span>
+  </div>
+  <div id="who" class="who">로그인 전</div>
+</header>
+
+<main class="grid">
+  <aside class="side">
+    <section class="card" id="card-login">
+      <h2>1. 로그인</h2>
+      <label>이메일 <input id="email" type="email" value="" placeholder="you@test.com"></label>
+      <label>비밀번호 <input id="password" type="password" value="" placeholder="8자 이상"></label>
+      <div class="row">
+        <button id="signup" class="ghost">가입</button>
+        <button id="login">로그인</button>
+      </div>
+    </section>
+
+    <section class="card" id="card-queue">
+      <h2>2. 대기열</h2>
+      <div class="queue">
+        <div><span class="big" id="q-pos">–</span><small>내 앞 순번</small></div>
+        <div><span class="state" id="q-state">진입 전</span><small id="q-eta"></small></div>
+      </div>
+      <button id="enter-queue" disabled>대기열 입장</button>
+    </section>
+
+    <section class="card" id="card-pay">
+      <h2>3. 예약 · 결제</h2>
+      <div id="r-empty" class="muted">좌석표에서 좌석을 고르세요</div>
+      <div id="r-box" hidden>
+        <div class="kv"><span>좌석</span><b id="r-seat"></b></div>
+        <div class="kv"><span>금액</span><b id="r-amount"></b></div>
+        <div class="kv"><span>점유 남은 시간</span><b id="r-timer"></b></div>
+        <div class="kv"><span>쿠폰</span><b id="r-coupon">없음</b></div>
+        <div class="row">
+          <button id="issue-coupon" class="ghost">선착순 쿠폰 받기</button>
+          <button id="pay">결제</button>
+        </div>
+        <button id="retry-pay" class="ghost wide" hidden>같은 주문 다시 보내기 (재시도)</button>
+        <div id="p-result" class="result" hidden></div>
+      </div>
+    </section>
+
+    <section class="card" id="card-noti">
+      <h2>4. 알림 <span class="badge" id="n-count">0</span></h2>
+      <ul id="n-list" class="noti"><li class="muted">아직 없음</li></ul>
+    </section>
+  </aside>
+
+  <section class="card seats-card" id="card-seats">
+    <div class="seats-head">
+      <h2>좌석 선택</h2>
+      <div class="legend">
+        <span><i class="s VIP"></i>VIP 165,000</span>
+        <span><i class="s R"></i>R 132,000</span>
+        <span><i class="s HELD"></i>선점됨</span>
+        <span><i class="s SOLD"></i>판매 완료</span>
+        <span><i class="s mine"></i>내 좌석</span>
+      </div>
+      <label class="strategy">락 전략
+        <select id="strategy">
+          <option value="PESSIMISTIC">비관적 락</option>
+          <option value="OPTIMISTIC">낙관적 락</option>
+          <option value="REDIS_LOCK" selected>Redis 분산 락</option>
+        </select>
+      </label>
+      <button id="refresh-seats" class="ghost">새로고침</button>
+    </div>
+    <div class="stage">STAGE</div>
+    <div id="seats" class="seats"></div>
+  </section>
+
+  <section class="card log-card" id="card-log">
+    <h2>API 로그 <small>이 화면에서 나간 요청과 응답</small></h2>
+    <ol id="log" class="log"></ol>
+  </section>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

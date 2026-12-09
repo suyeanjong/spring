@@ -49,9 +49,9 @@ API = {
         {"title": "좌석 8번 점유", "method": "POST", "url": "/api/reservations", "headers": auth(),
          "json": {"concertId": 1, "seatId": 8}, "save": {"rid": "id"}},
         {"title": "결제 1회차", "method": "POST", "url": "/api/payments",
-         "headers": dict(auth(), **{"Idempotency-Key": "k-fan2"}), "json": {"reservationId": "{rid}"}},
+         "headers": dict(auth(), **{"Idempotency-Key": "pay-fan2-0001"}), "json": {"reservationId": "{rid}"}},
         {"title": "같은 키로 다시 (네트워크 재시도) → 같은 응답", "method": "POST", "url": "/api/payments",
-         "headers": dict(auth(), **{"Idempotency-Key": "k-fan2"}), "json": {"reservationId": "{rid}"}},
+         "headers": dict(auth(), **{"Idempotency-Key": "pay-fan2-0001"}), "json": {"reservationId": "{rid}"}},
     ],
     "seat_conflict": login("fan3@test.com", "a") + login("fan4@test.com", "b") + [
         {"title": "두 사람 대기열 진입", "method": "POST", "url": "/api/concerts/1/queue", "headers": auth("a")},

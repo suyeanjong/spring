@@ -1,0 +1,6 @@
+# 부하 테스트 구간: 대기열·처리율 제한을 끄고 순수 좌석 경쟁만 측정 (loadtest/ticketing.js 주석 참고)
+services:
+  app:
+    environment:
+      TICKETING_QUEUE_ENFORCE: "false"
+      TICKETING_RATELIMIT_ENABLED: "false"

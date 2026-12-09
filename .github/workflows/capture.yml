@@ -34,10 +34,19 @@ jobs:
       - name: Capture app (API, Swagger)
         run: python capture/webapp.py capture/assets/capture/scenario.py || echo "::warning::some app captures failed"
 
-      - name: Load test in background (k6)
+      - name: Restart app for load test (queue/rate limit off)
         run: |
-          docker run --rm --network host -i grafana/k6 run - < loadtest/ticketing.js > capture/assets/k6.txt 2>&1 &
-          sleep 40
+          docker compose -f docker-compose.yml -f capture/compose.capture.yml -f capture/compose.load.yml up -d app
+          for i in $(seq 60); do curl -sf localhost:8080/actuator/health >/dev/null && break; sleep 2; done
+
+      - name: Load test in background (k6, 3 strategies x 3 rounds)
+        run: |
+          (for r in 1 2 3; do for s in PESSIMISTIC OPTIMISTIC REDIS_LOCK; do
+             echo "=== round $r $s"
+             docker run --rm --network host -i -e STRATEGY=$s grafana/k6 run - < loadtest/ticketing.js 2>&1 | tail -30
+             sleep 4
+           done; done) > capture/assets/k6.txt 2>&1 &
+          sleep 30
 
       - name: Capture Grafana under load
         run: python capture/webapp.py capture/assets/capture/scenario_grafana.py || echo "::warning::some grafana captures failed"

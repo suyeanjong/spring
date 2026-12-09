@@ -34,24 +34,29 @@ OTHER_HOLDS = """async () => {
     body: JSON.stringify({concertId: 1, seatId: 21})});
 }"""
 
+def log_lines(n):
+    """API 로그 최근 n줄 (맨 위가 최신)"""
+    return ["#log li:nth-child(1)", f"#log li:nth-child({n})"] if n > 1 else "#log li:nth-child(1)"
+
+
 SHOTS = {
     "web_home": {"url": "/", "steps": [("wait_for", "#seat-1"), ("wait", 800)]},
-    "web_queue": {"url": "/", "steps": login("web-q@test.com") + [
+    "web_queue": {"url": "/", "parts": {"화면": "#card-queue", "API 로그": log_lines(1)}, "steps": login("web-q@test.com") + [
         focus("#enter-queue"), ("click", "#enter-queue"), ("wait", 150)]},
-    "web_seat_conflict": {"url": "/", "steps": login("web-s@test.com") + enter_queue() + [
+    "web_seat_conflict": {"url": "/", "parts": {"화면": ["#toast", ".seats-head", "#seat-21"], "API 로그": log_lines(1)}, "steps": login("web-s@test.com") + enter_queue() + [
         ("eval", OTHER_HOLDS), focus("#seat-21"), ("click", "#seat-21"), ("wait", 500)]},
-    "web_seat_ok": {"url": "/", "steps": login("web-s2@test.com") + enter_queue() + [
+    "web_seat_ok": {"url": "/", "parts": {"화면": ["#toast", ".seats-head", "#seat-22"], "API 로그": log_lines(1)}, "steps": login("web-s2@test.com") + enter_queue() + [
         focus("#seat-22"), ("click", "#seat-22"), ("wait", 600)]},
-    "web_coupon": {"url": "/", "steps": login("web-c@test.com") + enter_queue() + [
+    "web_coupon": {"url": "/", "parts": {"화면": "#card-pay", "API 로그": log_lines(2)}, "steps": login("web-c@test.com") + enter_queue() + [
         ("click", "#seat-23"), ("wait", 600), ("click", "#issue-coupon"), ("wait", 600),
         focus("#issue-coupon"), ("click", "#issue-coupon"), ("wait", 500)]},
-    "web_pay_retry": {"url": "/", "steps": login("web-p@test.com") + enter_queue() + [
+    "web_pay_retry": {"url": "/", "parts": {"화면": "#card-pay", "API 로그": log_lines(3)}, "steps": login("web-p@test.com") + enter_queue() + [
         ("click", "#seat-24"), ("wait", 600), ("click", "#pay"), ("wait_for", "#retry-pay:not([hidden])"),
         ("wait", 400), focus("#retry-pay"), ("click", "#retry-pay"), ("wait", 900)]},
-    "web_notify": {"url": "/", "steps": login("web-n@test.com") + enter_queue() + [
+    "web_notify": {"url": "/", "parts": {"화면": ["#p-result", "#card-noti"], "API 로그": log_lines(1)}, "steps": login("web-n@test.com") + enter_queue() + [
         ("click", "#seat-25"), ("wait", 600), ("click", "#pay"),
         ("wait_for", "#n-list li:not(.muted)"), focus("#card-noti"), ("wait", 500)]},
-    "web_ratelimit": {"url": "/", "steps": [("wait_for", "#seat-1"), ("wait", 3000), focus("#refresh-seats"),
+    "web_ratelimit": {"url": "/", "parts": {"화면": [".strategy", "#refresh-seats"], "API 로그": log_lines(6)}, "steps": [("wait_for", "#seat-1"), ("wait", 3000), focus("#refresh-seats"),
         ("eval", "() => { for (let i = 0; i < 30; i++) document.querySelector('#refresh-seats').click() }"),
         ("wait", 2500), ("eval", "document.querySelector('#card-log').classList.add('demo-focus')")]},
 }

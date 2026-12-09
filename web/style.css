@@ -39,7 +39,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .seat:hover:not(.HELD):not(.SOLD){transform:scale(1.25)}
 .log-card{overflow:hidden}
 .log{margin:0;padding:0;list-style:none;font:12.5px/1.6 "JetBrains Mono","Noto Sans Mono CJK KR",monospace;max-height:140px;overflow:auto}
-.log li{display:flex;gap:10px}.log .t{color:#9aa3b5}.log .m{width:44px;font-weight:700}
+.log li{display:flex;gap:10px;width:fit-content;padding-right:8px}.log .t{color:#9aa3b5}.log .m{width:44px;font-weight:700}
 .log .ok{color:#0a7a45;font-weight:700}.log .ng{color:var(--bad);font-weight:700}.log .d{color:var(--sub)}
 .toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);padding:10px 18px;border-radius:10px;background:var(--bad);color:#fff;font-weight:700;box-shadow:0 8px 24px #0003}
 .toast.ok{background:#0a7a45}

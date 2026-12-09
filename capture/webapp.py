@@ -39,6 +39,8 @@ scenario.py (덱 폴더의 assets/capture/ 에 둔다) 에 쓰는 것:
         ],
     }
 
+SHOTS 항목에 "parts": {"라벨": 선택자 | [선택자…]} 를 주면 같은 장면에서 그 영역들만 따로 찍어
+<이름>__1.png… 과 위아래로 붙인 <이름>_zoom.png 를 만든다(슬라이드에서 작은 글자가 읽히게). Pillow 필요.
 API 요청 항목에는 {"sleep": 초} (다음 요청 전 대기), "repeat": N (같은 요청 N번 → 상태 코드별 개수) 도 쓸 수 있다.
 API 화면마다 같은 이름의 .txt (실제 출력 원문) 도 남는다.
 항목 하나가 실패해도 나머지를 계속 찍고, 끝에 실패 목록을 출력한다(종료 코드 1).
@@ -224,8 +226,51 @@ def _shoot_one(browser, base, viewport, name, s, out_dir):
                 page.screenshot(path=str(out), clip={"x": x, "y": y, "width": w, "height": h})
             else:
                 page.screenshot(path=str(out), full_page=s.get("full_page", False))
-            ctx.close()
             print("  shot", out)
+            if s.get("parts"):
+                shoot_parts(page, out_dir, name, s["parts"])
+            ctx.close()
+
+
+def shoot_parts(page, out_dir, name, parts, pad=10):
+    """같은 장면에서 선택자 영역만 따로 찍고, 위아래로 붙여 <이름>_zoom.png 를 만든다.
+    parts = {"라벨": "선택자" 또는 ["선택자", ...]}  — 여러 개면 둘을 감싸는 영역(겹쳐 뜬 토스트 + 버튼 등)."""
+    from PIL import Image, ImageDraw, ImageFont
+    vw = page.viewport_size["width"]
+    files = []
+    for i, (label, sels) in enumerate(parts.items()):
+        sels = [sels] if isinstance(sels, str) else sels
+        boxes = [b for b in (page.locator(x).first.bounding_box() for x in sels) if b]
+        if not boxes:
+            raise RuntimeError(f"parts {label}: 선택자에 맞는 요소가 없음 {sels}")
+        x0 = max(0, min(b["x"] for b in boxes) - pad)
+        y0 = max(0, min(b["y"] for b in boxes) - pad)
+        x1 = min(vw, max(b["x"] + b["width"] for b in boxes) + pad)
+        y1 = max(b["y"] + b["height"] for b in boxes) + pad
+        f = out_dir / f"{name}__{i + 1}.png"
+        page.screenshot(path=str(f), clip={"x": x0, "y": y0, "width": x1 - x0, "height": y1 - y0}, full_page=True)
+        files.append((label, f))
+    tiles = [(label, Image.open(f).convert("RGB")) for label, f in files]
+    font = None
+    for cand in ("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", "C:/Windows/Fonts/malgunbd.ttf",
+                 "/System/Library/Fonts/AppleSDGothicNeo.ttc"):
+        if os.path.exists(cand):
+            font = ImageFont.truetype(cand, 30)
+            break
+    lab, gap = 52, 32
+    W = max(t.width for _, t in tiles)
+    H = sum(t.height + lab for _, t in tiles) + gap * (len(tiles) - 1)
+    canvas = Image.new("RGB", (W, H), "white")
+    d = ImageDraw.Draw(canvas)
+    y = 0
+    for label, t in tiles:
+        d.text((2, y + 4), label, font=font, fill=(91, 100, 118))
+        canvas.paste(t, (0, y + lab))
+        d.rectangle((0, y + lab, t.width - 1, y + lab + t.height - 1), outline=(214, 220, 231), width=3)
+        y += t.height + lab + gap
+    z = out_dir / f"{name}_zoom.png"
+    canvas.save(z)
+    print("  zoom", z)
 
 
 def record_videos(pw, base, viewport, videos, out_dir: Path, gif_dir: Path | None, only=None):

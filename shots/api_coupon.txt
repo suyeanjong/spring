@@ -1,0 +1,35 @@
+$ # 가입 (fan5@test.com)
+$ curl -X POST /api/auth/signup
+  {"email": "fan5@test.com", "password": "password123", "name": "fan5"}
+HTTP 201
+{
+  "memberId": 5
+}
+
+$ # 로그인 → 액세스 토큰
+$ curl -X POST /api/auth/login
+  {"email": "fan5@test.com", "password": "password123"}
+HTTP 200
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiI3ZmIyNTBhMC0zZTI4LTQ4YTMtYTE5NC1kYzljNDk…
+  "refreshToken": "US9tDxEkq6uxVv_RMzDiOo5ubWXi04LiYZsz_ZZ41I4"
+}
+
+$ # 선착순 쿠폰 발급
+$ curl -X POST /api/coupons/1/issue -H 'Authorization: Bearer eyJhbGciOiJIUzI1N…'
+HTTP 201
+{
+  "couponIssueId": 1
+}
+
+$ # 같은 사람이 한 번 더 → 거절
+$ curl -X POST /api/coupons/1/issue -H 'Authorization: Bearer eyJhbGciOiJIUzI1N…'
+HTTP 409
+{
+  "type": "about:blank",
+  "title": "COUPON_ALREADY_ISSUED",
+  "status": 409,
+  "detail": "이미 발급받은 쿠폰입니다.",
+  "instance": "/api/coupons/1/issue",
+  "code": "COUPON_ALREADY_ISSUED"
+}

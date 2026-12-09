@@ -1,0 +1,76 @@
+$ # 가입 (fan3@test.com)
+$ curl -X POST /api/auth/signup
+  {"email": "fan3@test.com", "password": "password123", "name": "fan3"}
+HTTP 201
+{
+  "memberId": 3
+}
+
+$ # 로그인 → 액세스 토큰
+$ curl -X POST /api/auth/login
+  {"email": "fan3@test.com", "password": "password123"}
+HTTP 200
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJkNGYzYTAxZi02ZDgyLTQwZDEtOTAwZS02NjdkNjZ…
+  "refreshToken": "auK0TvZO1o57Ds1DNffFZHhlaNR_PucmjSY0IyDuzBg"
+}
+
+$ # 가입 (fan4@test.com)
+$ curl -X POST /api/auth/signup
+  {"email": "fan4@test.com", "password": "password123", "name": "fan4"}
+HTTP 201
+{
+  "memberId": 4
+}
+
+$ # 로그인 → 액세스 토큰
+$ curl -X POST /api/auth/login
+  {"email": "fan4@test.com", "password": "password123"}
+HTTP 200
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiI5NzQ1NTkwOS0xZDNhLTQyNDYtODYzZi1lZjcwMjd…
+  "refreshToken": "Ot2_zMPxV2V9fA6RRDLh7rzKVNJt_jr98abhfQQ6fgQ"
+}
+
+$ # 두 사람 대기열 진입
+$ curl -X POST /api/concerts/1/queue -H 'Authorization: Bearer eyJhbGciOiJIUzI1N…'
+HTTP 200
+{
+  "state": "WAITING",
+  "position": 1,
+  "etaSeconds": 0
+}
+
+$ curl -X POST /api/concerts/1/queue -H 'Authorization: Bearer eyJhbGciOiJIUzI1N…'
+HTTP 200
+{
+  "state": "WAITING",
+  "position": 2,
+  "etaSeconds": 0
+}
+
+$ sleep 2
+$ # fan3 이 좌석 9번 점유
+$ curl -X POST /api/reservations?strategy=REDIS_LOCK -H 'Authorization: Bearer eyJhbGciOiJIUzI1N…'
+  {"concertId": 1, "seatId": 9}
+HTTP 201
+{
+  "id": 3,
+  "seatId": 9,
+  "status": "PENDING",
+  "amount": 165000,
+  "expiresAt": "2026-12-09T23:20:01.342450917"
+}
+
+$ # fan4 가 같은 좌석 → 거절
+$ curl -X POST /api/reservations?strategy=REDIS_LOCK -H 'Authorization: Bearer eyJhbGciOiJIUzI1N…'
+  {"concertId": 1, "seatId": 9}
+HTTP 409
+{
+  "type": "about:blank",
+  "title": "SEAT_NOT_AVAILABLE",
+  "status": 409,
+  "detail": "이미 선택된 좌석입니다.",
+  "instance": "/api/reservations",
+  "code": "SEAT_NOT_AVAILABLE"
+}

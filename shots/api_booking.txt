@@ -1,0 +1,61 @@
+$ # 가입 (fan1@test.com)
+$ curl -X POST /api/auth/signup
+  {"email": "fan1@test.com", "password": "password123", "name": "fan1"}
+HTTP 201
+{
+  "memberId": 1
+}
+
+$ # 로그인 → 액세스 토큰
+$ curl -X POST /api/auth/login
+  {"email": "fan1@test.com", "password": "password123"}
+HTTP 200
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiIxNjhkODliNi04MWI5LTQxOWEtODNhYS1iYzNjOGI…
+  "refreshToken": "D8EsxzRzBtuGB43k5k7mLRS-mr8PZv-WXXPhCkHeOXI"
+}
+
+$ # 대기열 진입
+$ curl -X POST /api/concerts/1/queue -H 'Authorization: Bearer eyJhbGciOiJIUzI1N…'
+HTTP 200
+{
+  "state": "WAITING",
+  "position": 1,
+  "etaSeconds": 0
+}
+
+$ # 1초마다 50명씩 입장 — 잠시 대기
+$ sleep 2
+$ # 내 대기 상태
+$ curl -X GET /api/concerts/1/queue/me -H 'Authorization: Bearer eyJhbGciOiJIUzI1N…'
+HTTP 200
+{
+  "state": "ACTIVE",
+  "position": 0,
+  "etaSeconds": 0
+}
+
+$ # 좌석 7번 임시 점유
+$ curl -X POST /api/reservations -H 'Authorization: Bearer eyJhbGciOiJIUzI1N…'
+  {"concertId": 1, "seatId": 7}
+HTTP 201
+{
+  "id": 1,
+  "seatId": 7,
+  "status": "PENDING",
+  "amount": 165000,
+  "expiresAt": "2026-12-09T23:19:54.29224291"
+}
+
+$ # 결제 (Idempotency-Key)
+$ curl -X POST /api/payments -H 'Authorization: Bearer eyJhbGciOiJIUzI1N…' -H 'Idempotency-Key: order-fan1-1'
+  {"reservationId": "1"}
+HTTP 200
+{
+  "paymentId": 1,
+  "orderNo": "124287689523466240",
+  "reservationId": 1,
+  "amount": 165000,
+  "discount": 0,
+  "status": "APPROVED"
+}

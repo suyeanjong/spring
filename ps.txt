@@ -1,0 +1,9 @@
+NAME                             IMAGE                           COMMAND                  SERVICE      CREATED              STATUS                   PORTS
+concert-ticketing-app-1          concert-ticketing-app           "java org.springfram…"   app          About a minute ago   Up About a minute        0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+concert-ticketing-grafana-1      grafana/grafana:12.1.0          "/run.sh"                grafana      3 minutes ago        Up 3 minutes             0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+concert-ticketing-kafka-1        apache/kafka:3.9.1              "/__cacert_entrypoin…"   kafka        3 minutes ago        Up 3 minutes (healthy)   9092/tcp, 0.0.0.0:29092->29092/tcp, [::]:29092->29092/tcp
+concert-ticketing-kafka-ui-1     provectuslabs/kafka-ui:latest   "/bin/sh -c 'java --…"   kafka-ui     3 minutes ago        Up 3 minutes             0.0.0.0:8081->8080/tcp, [::]:8081->8080/tcp
+concert-ticketing-mysql-1        mysql:8.4                       "docker-entrypoint.s…"   mysql        3 minutes ago        Up 3 minutes (healthy)   0.0.0.0:3306->3306/tcp, [::]:3306->3306/tcp, 33060/tcp
+concert-ticketing-prometheus-1   prom/prometheus:v3.5.0          "/bin/prometheus --c…"   prometheus   3 minutes ago        Up 3 minutes             0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp
+concert-ticketing-redis-1        redis:7.4-alpine                "docker-entrypoint.s…"   redis        3 minutes ago        Up 3 minutes (healthy)   0.0.0.0:6379->6379/tcp, [::]:6379->6379/tcp
+concert-ticketing-web-1          nginx:1.27-alpine               "/docker-entrypoint.…"   web          3 minutes ago        Up 3 minutes             0.0.0.0:5173->80/tcp, [::]:5173->80/tcp

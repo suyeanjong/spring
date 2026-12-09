@@ -1,0 +1,155 @@
+=== round 1 PESSIMISTIC
+      ↳  95% — ✓ 953 / ✗ 47
+
+    CUSTOM
+    seat_conflict..................: 757    50.782511/s
+    seat_held......................: 50     3.354195/s
+    server_error...................: 47     3.152943/s
+
+    HTTP
+    http_req_duration..............: avg=1.71s min=1ms     med=1.4s     max=6.23s  p(90)=3.87s p(95)=4.28s
+      { expected_response:true }...: avg=2.03s min=96.68ms med=2s       max=6.23s  p(90)=3.77s p(95)=4.22s
+      { name:hold }................: avg=1.12s min=1ms     med=924.35ms max=5.97s  p(90)=2.83s p(95)=3.75s
+    http_req_failed................: 73.40% 1242 out of 1692
+    http_reqs......................: 1692   113.505956/s
+
+    EXECUTION
+    iteration_duration.............: avg=2.9s  min=3.32ms  med=1.51s    max=12.08s p(90)=7.13s p(95)=9.69s
+    iterations.....................: 1000   67.083899/s
+    vus............................: 176    min=176          max=200
+    vus_max........................: 200    min=200          max=200
+
+    NETWORK
+    data_received..................: 938 kB 63 kB/s
+    data_sent......................: 564 kB 38 kB/s
+
+
+
+
+running (0m14.9s), 000/200 VUs, 1000 complete and 0 interrupted iterations
+rush ✓ [ 100% ] 200 VUs  0m14.9s/2m0s  1000/1000 iters, 5 per VU
+time="2026-12-09T23:16:35Z" level=error msg="thresholds on metrics 'http_req_duration{name:hold}, server_error' have been crossed"
+=== round 1 OPTIMISTIC
+    ✗ no 5xx
+      ↳  97% — ✓ 977 / ✗ 23
+
+    CUSTOM
+    seat_conflict..................: 828    58.079671/s
+    server_error...................: 23     1.613324/s
+
+    HTTP
+    http_req_duration..............: avg=1.55s min=583.75µs med=1.21s    max=6.06s  p(90)=3.56s p(95)=3.94s
+      { expected_response:true }...: avg=1.82s min=87.64ms  med=1.52s    max=5.7s   p(90)=3.57s p(95)=3.97s
+      { name:hold }................: avg=1.1s  min=583.75µs med=845.26ms max=6.06s  p(90)=2.68s p(95)=3.23s
+    http_req_failed................: 76.44% 1298 out of 1698
+    http_reqs......................: 1698   119.105411/s
+
+    EXECUTION
+    iteration_duration.............: avg=2.64s min=3.85ms   med=1.53s    max=10.37s p(90)=5.85s p(95)=6.62s
+    iterations.....................: 1000   70.14453/s
+    vus............................: 56     min=56           max=200
+    vus_max........................: 200    min=200          max=200
+
+    NETWORK
+    data_received..................: 945 kB 66 kB/s
+    data_sent......................: 564 kB 40 kB/s
+
+
+
+
+running (0m14.3s), 000/200 VUs, 1000 complete and 0 interrupted iterations
+rush ✓ [ 100% ] 200 VUs  0m14.3s/2m0s  1000/1000 iters, 5 per VU
+time="2026-12-09T23:16:54Z" level=error msg="thresholds on metrics 'http_req_duration{name:hold}, server_error' have been crossed"
+=== round 1 REDIS_LOCK
+    ✗ no 5xx
+      ↳  97% — ✓ 975 / ✗ 25
+
+    CUSTOM
+    seat_conflict..................: 806    57.821292/s
+    server_error...................: 25     1.793464/s
+
+    HTTP
+    http_req_duration..............: avg=1.55s min=614.93µs med=1.3s     max=5.38s p(90)=3.66s p(95)=3.93s
+      { expected_response:true }...: avg=1.76s min=181.87ms med=1.51s    max=5.2s  p(90)=3.7s  p(95)=3.94s
+      { name:hold }................: avg=1.11s min=614.93µs med=480.88ms max=5.38s p(90)=3.1s  p(95)=3.58s
+    http_req_failed................: 76.98% 1338 out of 1738
+    http_reqs......................: 1738   124.681645/s
+
+    EXECUTION
+    iteration_duration.............: avg=2.7s  min=2.97ms   med=2.21s    max=11.2s p(90)=6.09s p(95)=7.29s
+    iterations.....................: 1000   71.738576/s
+    vus............................: 1      min=1            max=200
+    vus_max........................: 200    min=200          max=200
+
+    NETWORK
+    data_received..................: 972 kB 70 kB/s
+    data_sent......................: 568 kB 41 kB/s
+
+
+
+
+running (0m13.9s), 000/200 VUs, 1000 complete and 0 interrupted iterations
+rush ✓ [ 100% ] 200 VUs  0m13.9s/2m0s  1000/1000 iters, 5 per VU
+time="2026-12-09T23:17:13Z" level=error msg="thresholds on metrics 'http_req_duration{name:hold}, server_error' have been crossed"
+=== round 2 PESSIMISTIC
+    ✗ no 5xx
+      ↳  99% — ✓ 996 / ✗ 4
+
+    CUSTOM
+    seat_conflict..................: 854    63.7988/s
+    server_error...................: 4      0.298823/s
+
+    HTTP
+    http_req_duration..............: avg=1.52s    min=560.91µs med=951.63ms max=5.52s  p(90)=3.67s p(95)=4.05s
+      { expected_response:true }...: avg=1.92s    min=90.39ms  med=1.9s     max=4.92s  p(90)=3.51s p(95)=3.9s 
+      { name:hold }................: avg=908.36ms min=560.91µs med=326.86ms max=5.52s  p(90)=2.76s p(95)=3.2s 
+    http_req_failed................: 76.24% 1284 out of 1684
+    http_reqs......................: 1684   125.804659/s
+
+    EXECUTION
+    iteration_duration.............: avg=2.56s    min=1.46ms   med=872.86ms max=10.22s p(90)=6.66s p(95)=7.1s 
+    iterations.....................: 1000   74.705855/s
+    vus............................: 151    min=151          max=200
+    vus_max........................: 200    min=200          max=200
+
+    NETWORK
+    data_received..................: 937 kB 70 kB/s
+    data_sent......................: 563 kB 42 kB/s
+
+
+
+
+running (0m13.4s), 000/200 VUs, 1000 complete and 0 interrupted iterations
+rush ✓ [ 100% ] 200 VUs  0m13.4s/2m0s  1000/1000 iters, 5 per VU
+time="2026-12-09T23:17:30Z" level=error msg="thresholds on metrics 'http_req_duration{name:hold}, server_error' have been crossed"
+=== round 2 OPTIMISTIC
+    ✗ no 5xx
+      ↳  99% — ✓ 991 / ✗ 9
+
+    CUSTOM
+    seat_conflict..................: 887    73.584594/s
+    server_error...................: 9      0.746631/s
+
+    HTTP
+    http_req_duration..............: avg=1.39s    min=621.88µs med=1.23s    max=4.62s  p(90)=3.38s p(95)=3.52s
+      { expected_response:true }...: avg=1.83s    min=96.59ms  med=1.8s     max=4.59s  p(90)=3.34s p(95)=3.53s
+      { name:hold }................: avg=967.74ms min=621.88µs med=669.33ms max=4.62s  p(90)=2.59s p(95)=3.12s
+    http_req_failed................: 75.12% 1208 out of 1608
+    http_reqs......................: 1608   133.398001/s
+
+    EXECUTION
+    iteration_duration.............: avg=2.23s    min=1.89ms   med=1.24s    max=10.54s p(90)=5.84s p(95)=6.5s 
+    iterations.....................: 1000   82.958956/s
+    vus............................: 1      min=1            max=200
+    vus_max........................: 200    min=200          max=200
+
+    NETWORK
+    data_received..................: 895 kB 74 kB/s
+    data_sent......................: 555 kB 46 kB/s
+
+
+
+
+running (0m12.1s), 000/200 VUs, 1000 complete and 0 interrupted iterations
+rush ✓ [ 100% ] 200 VUs  0m12.1s/2m0s  1000/1000 iters, 5 per VU
+time="2026-12-09T23:17:47Z" level=error msg="thresholds on metrics 'http_req_duration{name:hold}, server_error' have been crossed"

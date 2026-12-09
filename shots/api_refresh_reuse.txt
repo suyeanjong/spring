@@ -1,0 +1,38 @@
+$ # 가입 (fan6@test.com)
+$ curl -X POST /api/auth/signup
+  {"email": "fan6@test.com", "password": "password123", "name": "fan6"}
+HTTP 201
+{
+  "memberId": 6
+}
+
+$ # 로그인 → 액세스 토큰
+$ curl -X POST /api/auth/login
+  {"email": "fan6@test.com", "password": "password123"}
+HTTP 200
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiI5NjMxMzU5YS1lNjMxLTRhNDQtOTQyZi1kZWIxNjU…
+  "refreshToken": "-k0SRh3fIm9fqCiBU7Bk7VYESUd1rDGVh69EUHFzDwA"
+}
+
+$ # 리프레시 → 새 토큰 쌍 (회전)
+$ curl -X POST /api/auth/refresh
+  {"refreshToken": "-k0SRh3fIm9fqCiBU7Bk7VYESUd1rDGVh69EUHFzDwA"}
+HTTP 200
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiI4NDk5YTRlZi02ZTIzLTRlOGYtYjk4Yy03YzJkOTZ…
+  "refreshToken": "grXpHIHnJY6H12ekgSxanSY0oJQ-MY31oxHdoOD-nWo"
+}
+
+$ # 이미 쓴 리프레시 토큰 재사용 → 탈취로 보고 거절
+$ curl -X POST /api/auth/refresh
+  {"refreshToken": "-k0SRh3fIm9fqCiBU7Bk7VYESUd1rDGVh69EUHFzDwA"}
+HTTP 401
+{
+  "type": "about:blank",
+  "title": "TOKEN_REUSE_DETECTED",
+  "status": 401,
+  "detail": "이미 사용된 리프레시 토큰입니다. 보안을 위해 다시 로그인해 주세요.",
+  "instance": "/api/auth/refresh",
+  "code": "TOKEN_REUSE_DETECTED"
+}

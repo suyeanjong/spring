@@ -1,0 +1,6 @@
+$ # 토큰 버킷이 가득 찰 때까지 대기 (용량 20, 초당 10)
+$ sleep 3
+$ # 같은 IP 에서 순간 40번
+$ for i in $(seq 40); do curl -X GET /api/concerts/1; done
+HTTP 200  × 22
+HTTP 429  × 18

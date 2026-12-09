@@ -1,0 +1,19 @@
+$ # fan1 로그인
+$ curl -X POST /api/auth/login
+  {"email": "fan1@test.com", "password": "password123"}
+HTTP 200
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiI2MDliYzQyMi03NjI1LTQxNjQtYTY2MC1kZmRhOTk…
+  "refreshToken": "KL8hF3HoOlu2DnNfP0s44h1Yw_z-o3IQnwgYh8NdDRE"
+}
+
+$ # 결제 완료 이벤트 → Outbox → Kafka → 알림 (비동기)
+$ curl -X GET /api/notifications/me -H 'Authorization: Bearer eyJhbGciOiJIUzI1N…'
+HTTP 200
+[
+  {
+    "id": 1,
+    "message": "예매가 확정되었습니다. 예약번호 1, 결제금액 165000원",
+    "createdAt": "2026-12-09T23:14:55.181678"
+  }
+]

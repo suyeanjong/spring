@@ -1,0 +1,12 @@
+ticketing:
+  queue:
+    enforce: false        # 동시성 테스트는 대기열 통과 여부와 무관하게 좌석 로직만 검증
+    scheduler-enabled: false  # 입장 처리는 테스트가 직접 호출해 타이밍을 통제
+  rate-limit:
+    enabled: false        # 테스트가 같은 IP 에서 대량 요청을 보내므로 끈다
+  outbox:
+    poll-interval-ms: 200
+
+logging:
+  level:
+    com.concert.ticketing: info

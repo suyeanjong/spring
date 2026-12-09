@@ -1,0 +1,126 @@
+# 로컬 전체 실행:  docker compose up -d --build
+#   API        http://localhost:8080/swagger-ui.html
+#   Grafana    http://localhost:3000  (admin / admin)
+#   Prometheus http://localhost:9090
+#   Kafka UI   http://localhost:8081
+name: concert-ticketing
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ticketing
+      MYSQL_USER: ticketing
+      MYSQL_PASSWORD: ticketing
+      MYSQL_ROOT_PASSWORD: root
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --innodb-lock-wait-timeout=10     # 락 대기 상한 (기본 50초는 사용자 요청 기준으로 너무 길다)
+      - --server-id=1
+      - --gtid-mode=ON                    # 복제본이 "어디까지 받았는지" 를 트랜잭션 ID 로 추적
+      - --enforce-gtid-consistency=ON
+    ports: ["3306:3306"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./infra/mysql/primary:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # 읽기 전용 복제본 (선택):  docker compose --profile replica up -d
+  # 앱에 TICKETING_DATASOURCE_REPLICA_URL 을 주면 readOnly 트랜잭션이 이쪽으로 간다 (ReplicationDataSourceConfig)
+  mysql-replica:
+    image: mysql:8.4
+    profiles: ["replica"]
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      TZ: UTC
+    command:
+      - --server-id=2
+      - --gtid-mode=ON
+      - --enforce-gtid-consistency=ON
+      - --replica-skip-errors=1007,1396   # 원본 초기화 때의 DB/계정 생성이 복제될 때 이미 있으면 무시
+    ports: ["3307:3306"]
+    volumes:
+      - ./infra/mysql/replica:/docker-entrypoint-initdb.d:ro
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  redis:
+    image: redis:7.4-alpine
+    # 캐시·락·대기열 용도. maxmemory 정책: 키 만료가 있는 것부터 LRU 로 제거
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru", "--appendonly", "yes"]
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  kafka:
+    image: apache/kafka:3.9.1
+    # KRaft 모드: ZooKeeper 없이 Kafka 가 자체적으로 메타데이터(컨트롤러 쿼럼)를 관리
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    ports: ["29092:29092"]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+    ports: ["8081:8080"]
+    depends_on:
+      kafka: { condition: service_healthy }
+
+  app:
+    build: .
+    environment:
+      DB_HOST: mysql
+      REDIS_HOST: redis
+      KAFKA_BOOTSTRAP: kafka:9092
+      JWT_SECRET: local-dev-secret-local-dev-secret-0123456789
+    ports: ["8080:8080"]
+    depends_on:
+      mysql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["9090:9090"]
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
+
+volumes:
+  mysql-data:

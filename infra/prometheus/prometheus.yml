@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 5s      # 부하 테스트 중 변화를 보기 위해 짧게 (운영은 15~30s)
+
+scrape_configs:
+  # Pull 방식: Prometheus 가 앱의 /actuator/prometheus 를 주기적으로 긁어 간다
+  - job_name: concert-ticketing
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["app:8080"]

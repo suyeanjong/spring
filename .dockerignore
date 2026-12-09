@@ -1,0 +1,8 @@
+.gradle
+build
+.git
+.idea
+docs
+loadtest
+k8s
+infra

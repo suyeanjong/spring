@@ -1,0 +1,131 @@
+spring:
+  application:
+    name: concert-ticketing
+  threads:
+    virtual:
+      enabled: true          # 요청 처리 스레드를 가상 스레드로 (docs/cs/01-os-thread.md)
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:ticketing}?serverTimezone=UTC&characterEncoding=UTF-8&rewriteBatchedStatements=true
+    username: ${DB_USER:ticketing}
+    password: ${DB_PASSWORD:ticketing}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+      minimum-idle: 5
+      connection-timeout: 3000      # 커넥션을 3초 안에 못 얻으면 실패 — 무한 대기보다 빠른 실패가 낫다
+      max-lifetime: 1700000         # MySQL wait_timeout(기본 8시간)보다 짧게
+      pool-name: ticketing-hikari
+
+  jpa:
+    open-in-view: false             # OSIV를 끄면 커넥션을 트랜잭션 범위에서만 점유한다 (docs/cs/05-spring.md)
+    hibernate:
+      ddl-auto: none                # 스키마의 유일한 출처는 Flyway 마이그레이션 (Hibernate가 DDL을 만들지 않음)
+    properties:
+      hibernate:
+        default_batch_fetch_size: 100
+        jdbc.batch_size: 100
+        order_inserts: true
+        order_updates: true
+        format_sql: false
+        jdbc.time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 1s
+
+  cache:
+    type: redis
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:29092}   # compose 의 Kafka 를 호스트에서 접속할 때 포트
+    producer:
+      acks: all                     # 모든 ISR 복제 후 응답 — 유실 방지
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true    # 프로듀서 재시도로 인한 중복 기록 방지
+        max.in.flight.requests.per.connection: 5
+    consumer:
+      group-id: ticketing-notification
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      properties:
+        isolation.level: read_committed
+    listener:
+      ack-mode: record
+      observation-enabled: true     # 컨슈머 처리에도 traceId 가 이어지도록 (Kafka 헤더로 전파)
+    template:
+      observation-enabled: true
+
+server:
+  shutdown: graceful
+  tomcat:
+    mbeanregistry:
+      enabled: true
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0              # 학습용으로 모든 요청 추적. 운영은 0.1 등으로 낮춘다
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true               # /actuator/health/liveness, /readiness (k8s 프로브)
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+        ticketing.seat.hold: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+ticketing:
+  node-id: ${NODE_ID:1}             # Snowflake ID 의 노드 번호 (인스턴스마다 달라야 함, 0~1023)
+  admin-emails: ${ADMIN_EMAILS:admin@ticketing.local}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:3001}
+  pg:
+    failure-rate: ${PG_FAILURE_RATE:0.0}   # 가짜 PG 장애 주입 (0.0~1.0) — 서킷 브레이커 실습용
+  jwt:
+    secret: ${JWT_SECRET:change-me-change-me-change-me-change-me-0123456789}
+    access-token-ttl: 15m
+    refresh-token-ttl: 14d
+  reservation:
+    hold-ttl: 5m                    # 좌석 임시 점유 시간
+    default-lock-strategy: PESSIMISTIC
+  queue:
+    enforce: true                   # false면 대기열 입장 토큰 없이도 예매 가능 (부하 테스트용)
+    admit-per-tick: 50              # 대기열에서 1초마다 입장시키는 인원
+    active-token-ttl: 10m
+  rate-limit:
+    capacity: 20                    # 토큰 버킷 크기 (순간 최대 요청 수)
+    refill-per-second: 10           # 초당 보충 토큰
+  outbox:
+    topic: ticketing.reservation-events
+    batch-size: 100
+    poll-interval-ms: 500
+  cache:
+    concert-ttl: 10m
+
+logging:
+  level:
+    org.hibernate.SQL: info

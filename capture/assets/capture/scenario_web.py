@@ -43,9 +43,10 @@ SHOTS = {
     "web_home": {"url": "/", "steps": [("wait_for", "#seat-1"), ("wait", 800)]},
     "web_queue": {"url": "/", "parts": {"화면": "#card-queue", "API 로그": log_lines(1)}, "steps": login("web-q@test.com") + [
         focus("#enter-queue"), ("click", "#enter-queue"), ("wait", 150)]},
-    "web_seat_conflict": {"url": "/", "parts": {"화면": ["#toast", ".seats-head", "#seat-21"], "API 로그": log_lines(1)}, "steps": login("web-s@test.com") + enter_queue() + [
-        ("eval", OTHER_HOLDS), focus("#seat-21"), ("click", "#seat-21"), ("wait", 500)]},
-    "web_seat_ok": {"url": "/", "parts": {"화면": ["#toast", ".seats-head", "#seat-22"], "API 로그": log_lines(1)}, "steps": login("web-s2@test.com") + enter_queue() + [
+    "web_seat_conflict": {"url": "/", "parts": {"화면": ["#toast", "#seat-21", "#seat-1"], "API 로그": log_lines(1)}, "steps": login("web-s@test.com") + enter_queue() + [
+        ("eval", OTHER_HOLDS), focus("#seat-21"), ("click", "#seat-21"), ("wait", 500),
+        focus("#seat-21")]},   # 409 뒤 좌석표를 다시 그려 테두리가 사라지므로 한 번 더
+    "web_seat_ok": {"url": "/", "parts": {"화면": ["#toast", "#seat-22", "#seat-1"], "API 로그": log_lines(1)}, "steps": login("web-s2@test.com") + enter_queue() + [
         focus("#seat-22"), ("click", "#seat-22"), ("wait", 600)]},
     "web_coupon": {"url": "/", "parts": {"화면": "#card-pay", "API 로그": log_lines(2)}, "steps": login("web-c@test.com") + enter_queue() + [
         ("click", "#seat-23"), ("wait", 600), ("click", "#issue-coupon"), ("wait", 600),

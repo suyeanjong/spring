@@ -232,7 +232,7 @@ def _shoot_one(browser, base, viewport, name, s, out_dir):
             ctx.close()
 
 
-def shoot_parts(page, out_dir, name, parts, pad=10):
+def shoot_parts(page, out_dir, name, parts, padx=10, pady=3):
     """같은 장면에서 선택자 영역만 따로 찍고, 위아래로 붙여 <이름>_zoom.png 를 만든다.
     parts = {"라벨": "선택자" 또는 ["선택자", ...]}  — 여러 개면 둘을 감싸는 영역(겹쳐 뜬 토스트 + 버튼 등)."""
     from PIL import Image, ImageDraw, ImageFont
@@ -243,10 +243,11 @@ def shoot_parts(page, out_dir, name, parts, pad=10):
         boxes = [b for b in (page.locator(x).first.bounding_box() for x in sels) if b]
         if not boxes:
             raise RuntimeError(f"parts {label}: 선택자에 맞는 요소가 없음 {sels}")
-        x0 = max(0, min(b["x"] for b in boxes) - pad)
-        y0 = max(0, min(b["y"] for b in boxes) - pad)
-        x1 = min(vw, max(b["x"] + b["width"] for b in boxes) + pad)
-        y1 = max(b["y"] + b["height"] for b in boxes) + pad
+        # 위아래 여백은 작게: 목록(로그 줄)에서 옆 줄이 반쯤 걸리지 않게
+        x0 = max(0, min(b["x"] for b in boxes) - padx)
+        y0 = max(0, min(b["y"] for b in boxes) - pady)
+        x1 = min(vw, max(b["x"] + b["width"] for b in boxes) + padx)
+        y1 = max(b["y"] + b["height"] for b in boxes) + pady
         f = out_dir / f"{name}__{i + 1}.png"
         page.screenshot(path=str(f), clip={"x": x0, "y": y0, "width": x1 - x0, "height": y1 - y0}, full_page=True)
         files.append((label, f))

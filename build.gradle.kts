@@ -17,6 +17,9 @@ repositories {
     mavenCentral()
 }
 
+// Docker 29 (최소 API 1.44) 러너와 통신하려면 1.21.4 이상이 필요하다
+extra["testcontainers.version"] = "1.21.4"
+
 val jjwtVersion = "0.12.6"
 val springdocVersion = "2.8.13"
 val resilience4jVersion = "2.3.0"

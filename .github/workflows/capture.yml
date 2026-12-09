@@ -1,0 +1,53 @@
+name: Capture
+
+# 앱을 실제로 띄워 실행 화면·API 응답·동작 영상을 찍고 artifact 로 올린다 (발표 PPT 용)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["capture/**", ".github/workflows/capture.yml"]
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install capture tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq ffmpeg fonts-noto-cjk
+          pip install -q playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Start stack
+        run: docker compose -f docker-compose.yml -f capture/compose.capture.yml up -d --build
+
+      - name: Capture app (API, Swagger)
+        run: python capture/webapp.py capture/assets/capture/scenario.py || echo "::warning::some app captures failed"
+
+      - name: Load test in background (k6)
+        run: |
+          docker run --rm --network host -i grafana/k6 run - < loadtest/ticketing.js > capture/assets/k6.txt 2>&1 &
+          sleep 40
+
+      - name: Capture Grafana under load
+        run: python capture/webapp.py capture/assets/capture/scenario_grafana.py || echo "::warning::some grafana captures failed"
+
+      - name: Collect logs
+        if: always()
+        run: |
+          sleep 20
+          docker compose logs app > capture/assets/app.log 2>&1 || true
+          docker compose ps > capture/assets/ps.txt 2>&1 || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capture
+          path: capture/assets

@@ -40,7 +40,7 @@ scenario.py (덱 폴더의 assets/capture/ 에 둔다) 에 쓰는 것:
     }
 
 SHOTS 항목에 "parts": {"라벨": 선택자 | [선택자…]} 를 주면 같은 장면에서 그 영역들만 따로 찍어
-<이름>__1.png… 과 위아래로 붙인 <이름>_zoom.png 를 만든다(슬라이드에서 작은 글자가 읽히게). Pillow 필요.
+<이름>__1.png… 과 그것을 붙인 <이름>_zoom.png(위아래·좌우 중 슬라이드 칸에 더 크게 들어가는 쪽) 를 만든다(슬라이드에서 작은 글자가 읽히게). Pillow 필요.
 API 요청 항목에는 {"sleep": 초} (다음 요청 전 대기), "repeat": N (같은 요청 N번 → 상태 코드별 개수) 도 쓸 수 있다.
 API 화면마다 같은 이름의 .txt (실제 출력 원문) 도 남는다.
 항목 하나가 실패해도 나머지를 계속 찍고, 끝에 실패 목록을 출력한다(종료 코드 1).
@@ -258,20 +258,50 @@ def shoot_parts(page, out_dir, name, parts, padx=10, pady=3):
         if os.path.exists(cand):
             font = ImageFont.truetype(cand, 30)
             break
-    lab, gap = 52, 32
-    W = max(t.width for _, t in tiles)
-    H = sum(t.height + lab for _, t in tiles) + gap * (len(tiles) - 1)
-    canvas = Image.new("RGB", (W, H), "white")
-    d = ImageDraw.Draw(canvas)
-    y = 0
-    for label, t in tiles:
-        d.text((2, y + 4), label, font=font, fill=(91, 100, 118))
-        canvas.paste(t, (0, y + lab))
-        d.rectangle((0, y + lab, t.width - 1, y + lab + t.height - 1), outline=(214, 220, 231), width=3)
-        y += t.height + lab + gap
+    canvas = compose_parts(tiles, font)
     z = out_dir / f"{name}_zoom.png"
     canvas.save(z)
     print("  zoom", z)
+
+
+def compose_parts(tiles, font=None, box=(1100, 744), maxup=1.8, lab=52, gap=36):
+    """조각을 위아래 또는 좌우로 붙인다 — 슬라이드 칸(box)에 더 크게 들어가는 쪽을 고른다.
+    좁은 조각은 넓은 조각 폭(좌우면 높이)에 맞춰 maxup 배까지 키운다."""
+    from PIL import Image, ImageDraw
+
+    def scaled(axis):
+        ref = max((t.width if axis == "v" else t.height) for _, t in tiles)
+        out = []
+        for label, t in tiles:
+            k = min(maxup, ref / (t.width if axis == "v" else t.height))
+            out.append((label, t.resize((round(t.width * k), round(t.height * k)), Image.LANCZOS) if k > 1.01 else t))
+        return out
+
+    best = None
+    for axis in ("v", "h"):
+        ts = scaled(axis)
+        if axis == "v":
+            W = max(t.width for _, t in ts)
+            H = sum(t.height + lab for _, t in ts) + gap * (len(ts) - 1)
+        else:
+            W = sum(t.width for _, t in ts) + gap * (len(ts) - 1)
+            H = max(t.height for _, t in ts) + lab
+        k = min(box[0] / W, box[1] / H)
+        if not best or k > best[0]:
+            best = (k, axis, ts, W, H)
+    _, axis, ts, W, H = best
+    canvas = Image.new("RGB", (W, H), "white")
+    d = ImageDraw.Draw(canvas)
+    x = y = 0
+    for label, t in ts:
+        d.text((x + 2, y + 4), label, font=font, fill=(91, 100, 118))
+        canvas.paste(t, (x, y + lab))
+        d.rectangle((x, y + lab, x + t.width - 1, y + lab + t.height - 1), outline=(214, 220, 231), width=3)
+        if axis == "v":
+            y += t.height + lab + gap
+        else:
+            x += t.width + gap
+    return canvas
 
 
 def record_videos(pw, base, viewport, videos, out_dir: Path, gif_dir: Path | None, only=None):

@@ -51,7 +51,7 @@ SHOTS = {
     "web_coupon": {"url": "/", "parts": {"화면": "#card-pay", "API 로그": log_lines(2)}, "steps": login("web-c@test.com") + enter_queue() + [
         ("click", "#seat-23"), ("wait", 600), ("click", "#issue-coupon"), ("wait", 600),
         focus("#issue-coupon"), ("click", "#issue-coupon"), ("wait", 500)]},
-    "web_pay_retry": {"url": "/", "parts": {"화면": "#card-pay", "API 로그": log_lines(3)}, "steps": login("web-p@test.com") + enter_queue() + [
+    "web_pay_retry": {"url": "/", "parts": {"화면": ["#pay", "#retry-pay", "#p-result"], "API 로그": log_lines(3)}, "steps": login("web-p@test.com") + enter_queue() + [
         ("click", "#seat-24"), ("wait", 600), ("click", "#pay"), ("wait_for", "#retry-pay:not([hidden])"),
         ("wait", 400), focus("#retry-pay"), ("click", "#retry-pay"), ("wait", 900)]},
     "web_notify": {"url": "/", "parts": {"화면": ["#p-result", "#card-noti"], "API 로그": log_lines(1)}, "steps": login("web-n@test.com") + enter_queue() + [
